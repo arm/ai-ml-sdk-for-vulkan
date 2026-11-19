@@ -4,6 +4,9 @@
 
 Run this from a manifest checkout containing all five component repositories.
 The public Docker build uses only the checked-in output in the SDK root repo.
+
+Exit status 0 means the snapshot is current, 1 means it is stale, and 2 means
+the requirements could not be resolved or the input is invalid.
 """
 
 import argparse
@@ -23,6 +26,8 @@ COMPONENTS = (
     "vgf-lib",
     "workload-lib",
 )
+STALE_EXIT_CODE = 1
+ERROR_EXIT_CODE = 2
 
 # Exercise the oldest supported CMake and Ninja release series in the image.
 DOCKER_BUILD_TOOLS = ("cmake==3.31.*", "ninja==1.11.*")
@@ -57,7 +62,7 @@ def collect_requirements(sdk_root: Path) -> tuple[list[str], str]:
     return ordered, digest
 
 
-def main() -> int:
+def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--sdk-root", type=Path, default=Path(__file__).resolve().parents[1]
@@ -78,10 +83,7 @@ def main() -> int:
     sdk_root = args.sdk_root.resolve()
     output = sdk_root / "docker" / "requirements.txt"
 
-    try:
-        requirements, digest = collect_requirements(sdk_root)
-    except ValueError as error:
-        parser.error(str(error))
+    requirements, digest = collect_requirements(sdk_root)
 
     with tempfile.TemporaryDirectory() as temp_dir:
         # uv treats pins in an existing output file as preferences, preserving
@@ -110,16 +112,23 @@ def main() -> int:
         ]
         if args.upgrade:
             command.append("--upgrade")
-        result = subprocess.run(
-            command,
-            input="\n".join(requirements) + "\n",
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        try:
+            result = subprocess.run(
+                command,
+                input="\n".join(requirements) + "\n",
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        except OSError as error:
+            print(
+                f"Failed to start the requirements resolver: {error}",
+                file=sys.stderr,
+            )
+            return ERROR_EXIT_CODE
         if result.returncode:
             print(result.stderr, file=sys.stderr)
-            return result.returncode
+            return ERROR_EXIT_CODE
         resolved_requirements = resolved_output.read_text(encoding="utf-8")
 
     header = (
@@ -150,13 +159,22 @@ def main() -> int:
                     tofile="freshly resolved requirements",
                 )
             )
-            return 1
+            return STALE_EXIT_CODE
         print(f"{output} matches the resolved component dependencies")
         return 0
 
     output.write_text(generated, encoding="utf-8", newline="\n")
     print(f"Wrote {output} from {len(requirements)} direct requirements")
     return 0
+
+
+def main() -> int:
+    """Run the update and normalize expected input and filesystem failures."""
+    try:
+        return _main()
+    except (AttributeError, OSError, TypeError, ValueError) as error:
+        print(f"Requirements update failed: {error}", file=sys.stderr)
+        return ERROR_EXIT_CODE
 
 
 if __name__ == "__main__":
