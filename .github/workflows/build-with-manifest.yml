@@ -112,7 +112,7 @@ jobs:
         name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install Python dependencies
         run: |
@@ -124,11 +124,6 @@ jobs:
 
       - name: Install repo tool
         run: brew install repo
-
-      - name: Install clang-format
-        run: |
-          pip install clang-format==14.0.6
-          clang-format --version
 
       - name: Install xmlstarlet
         run: brew install xmlstarlet
