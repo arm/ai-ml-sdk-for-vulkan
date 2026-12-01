@@ -102,7 +102,9 @@ jobs:
         run: .github/workflows/scripts/ci_build.sh
 
   build-macos:
-    runs-on: macos-latest
+    runs-on:
+        group: ai-ml-sdk-for-vulkan
+        labels: ai-ml-sdk-for-vulkan-large-macos
 
     steps:
       - *validate-inputs
@@ -148,7 +150,9 @@ jobs:
         run: .github/workflows/scripts/ci_build.sh
 
   build-windows:
-    runs-on: windows-latest
+    runs-on:
+        group: ai-ml-sdk-for-vulkan
+        labels: ai-ml-sdk-for-vulkan-large-windows
     steps:
       - *validate-inputs
       - *checkout-sdk-change
