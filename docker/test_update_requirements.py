@@ -128,10 +128,13 @@ def test_removed_dependencies_are_dropped_from_output(tmp_path):
     assert "removed-transitive" not in generated
 
 
-def test_collect_requirements_includes_all_optional_features(tmp_path):
+def test_collect_requirements_includes_optional_features_and_docker_build_tools(
+    tmp_path,
+):
     project = (
         '[project]\nname = "example"\nversion = "0.1"\n'
         '[project.optional-dependencies]\nfeature = ["example-extra==1.0"]\n'
+        '[build-system]\nrequires = ["cmake>=3.31", "ninja>=1.11"]\n'
     )
     (tmp_path / "pyproject.toml").write_text(project)
     for component in update_requirements.COMPONENTS:
@@ -139,4 +142,10 @@ def test_collect_requirements_includes_all_optional_features(tmp_path):
         path.parent.mkdir(parents=True)
         path.write_text(project)
     requirements, _ = update_requirements.collect_requirements(tmp_path)
-    assert requirements == ["example-extra==1.0"]
+    assert requirements == [
+        "cmake==3.31.*",
+        "cmake>=3.31",
+        "example-extra==1.0",
+        "ninja==1.11.*",
+        "ninja>=1.11",
+    ]
