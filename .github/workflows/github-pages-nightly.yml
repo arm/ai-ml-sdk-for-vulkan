@@ -91,8 +91,9 @@ jobs:
 
       - name: Install documentation tools
         run: |
-          brew install repo cmake ninja doxygen plantuml
-          python -m pip install uv==0.13.4
+          brew install repo ninja doxygen plantuml
+          python -m pip install uv==0.13.4 cmake==4.4.5
+          cmake --version
 
       - name: Clone repositories
         run: |
@@ -150,7 +151,8 @@ jobs:
           @('@echo off', "java -Dfile.encoding=UTF-8 -jar `"$plantumlJar`" %*") |
             Set-Content -Path (Join-Path $plantumlDir 'plantuml.bat')
           $plantumlDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          python -m pip install uv==0.13.4
+          python -m pip install uv==0.13.4 cmake==4.4.5
+          cmake --version
           git clone https://gerrit.googlesource.com/git-repo "$env:GITHUB_WORKSPACE/git-repo"
 
       - name: Clone repositories
