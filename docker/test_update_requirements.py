@@ -56,7 +56,7 @@ def test_existing_output_pins_are_preferences(tmp_path, capsys):
         ):
             assert update_requirements.main() == 0
             collect_requirements.return_value = (["example>=2"], "b" * 64)
-            assert update_requirements.main() == 1
+            assert update_requirements.main() == update_requirements.STALE_EXIT_CODE
         with mock.patch.object(
             update_requirements.sys,
             "argv",
@@ -89,6 +89,73 @@ def test_existing_output_pins_are_preferences(tmp_path, capsys):
         ]
         == "3.12"
     )
+
+
+def test_resolution_failure_has_distinct_status(tmp_path, capsys):
+    (tmp_path / "docker").mkdir()
+
+    with (
+        mock.patch.object(
+            update_requirements,
+            "collect_requirements",
+            return_value=(["example"], "a" * 64),
+        ),
+        mock.patch.object(
+            update_requirements.subprocess,
+            "run",
+            return_value=SimpleNamespace(returncode=1, stderr="resolution failed"),
+        ),
+        mock.patch.object(
+            update_requirements.sys,
+            "argv",
+            ["update_requirements.py", "--sdk-root", str(tmp_path), "--check"],
+        ),
+    ):
+        assert update_requirements.main() == update_requirements.ERROR_EXIT_CODE
+
+    assert "resolution failed" in capsys.readouterr().err
+
+
+def test_resolver_start_failure_has_error_status(tmp_path, capsys):
+    (tmp_path / "docker").mkdir()
+
+    with (
+        mock.patch.object(
+            update_requirements,
+            "collect_requirements",
+            return_value=(["example"], "a" * 64),
+        ),
+        mock.patch.object(
+            update_requirements.subprocess,
+            "run",
+            side_effect=FileNotFoundError("resolver not found"),
+        ),
+        mock.patch.object(
+            update_requirements.sys,
+            "argv",
+            ["update_requirements.py", "--sdk-root", str(tmp_path), "--check"],
+        ),
+    ):
+        assert update_requirements.main() == update_requirements.ERROR_EXIT_CODE
+
+    assert "Failed to start the requirements resolver" in capsys.readouterr().err
+
+
+def test_invalid_toml_has_error_status(tmp_path, capsys):
+    (tmp_path / "pyproject.toml").write_text("[project")
+    for component in update_requirements.COMPONENTS:
+        path = tmp_path / "sw" / component / "pyproject.toml"
+        path.parent.mkdir(parents=True)
+        path.write_text("[project]\ndependencies = []\n")
+
+    with mock.patch.object(
+        update_requirements.sys,
+        "argv",
+        ["update_requirements.py", "--sdk-root", str(tmp_path), "--check"],
+    ):
+        assert update_requirements.main() == update_requirements.ERROR_EXIT_CODE
+
+    assert "Requirements update failed" in capsys.readouterr().err
 
 
 def test_removed_dependencies_are_dropped_from_output(tmp_path):
