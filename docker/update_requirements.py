@@ -24,6 +24,9 @@ COMPONENTS = (
     "workload-lib",
 )
 
+# Exercise the oldest supported CMake and Ninja release series in the image.
+DOCKER_BUILD_TOOLS = ("cmake==3.31.*", "ninja==1.11.*")
+
 
 def collect_requirements(sdk_root: Path) -> tuple[list[str], str]:
     paths = [sdk_root / "pyproject.toml"] + [
@@ -36,7 +39,7 @@ def collect_requirements(sdk_root: Path) -> tuple[list[str], str]:
             + ", ".join(str(path) for path in missing)
         )
 
-    requirements = set()
+    requirements = set(DOCKER_BUILD_TOOLS)
     for path in paths:
         with path.open("rb") as source:
             project = tomllib.load(source)

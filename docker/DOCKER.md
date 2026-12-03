@@ -1,21 +1,25 @@
 # Build The Docker Image
 
-To build the docker image run the following command from the folder containing
-the `Dockerfile`:
+Build the Docker image from the SDK repository root:
 
 ```sh
-docker build --tag ml-sdk-image --file Dockerfile --build-arg user=$(whoami) --build-arg uid=$(id -u) ..
+docker build --tag ml-sdk-image --file docker/Dockerfile \
+  --build-arg "user=$(whoami)" --build-arg "uid=$(id -u)" .
 ```
 
-The image uses `uv` 0.12.9 and installs the pinned Python dependencies in
-`docker/requirements.txt`.
-It also includes Graphviz, Java, and PlantUML for building documentation.
+The image uses `uv` 0.13.4 to install the pinned dependencies in
+`docker/requirements.txt`. This supplies CMake 3.31.x and Ninja 1.11.x from
+PyPI before building the other tools from source.
+The image also includes Graphviz, Java, and PlantUML for building documentation.
+
+The component manifests declare the minimum versions. The Docker requirements
+generator restricts the image to those release series and records exact versions.
 
 The requirements file includes the SDK and the runtime, optional feature, build, test, and tooling dependencies
 declared by all five components. It resolves one Python 3.12 Linux environment
 from their declarations; each component's `uv.lock` still governs its own
-development environment. Regenerate the image requirements from a complete
-manifest checkout when a component dependency changes:
+development environment. When a component dependency changes, regenerate the
+image requirements from the SDK root of a complete manifest checkout:
 
 ```sh
 python docker/update_requirements.py

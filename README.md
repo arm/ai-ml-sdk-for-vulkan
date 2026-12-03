@@ -90,8 +90,8 @@ The build system must have:
 
 - C/C++ 17 compiler: GCC or Clang on Linux, Clang on Darwin, or MSVC on
   Windows®.
-- CMake 3.25 or later.
-- Ninja 1.8.2 or later.
+- CMake 3.31 or later.
+- Ninja 1.11 or later.
 - Python 3.11 through 3.14 and `uv` 0.13.4 (the CI version). Python development
   dependencies are locked in `uv.lock` and declared in `pyproject.toml`.
 - Doxygen 1.9.1 or later. (When building documentation)
@@ -180,7 +180,7 @@ uv run --no-sync cmake -S docs -B build-docs -G Ninja
 cmake --build build-docs
 ```
 
-This requires CMake 3.25 or later, Ninja (or another selected CMake generator),
+This requires CMake 3.31 or later, Ninja (or another selected CMake generator),
 Doxygen 1.9.1 or later, and PlantUML with its Java and Graphviz prerequisites.
 The locked SDK Python environment supplies Sphinx and its extensions. With
 these tools already on `PATH`, plain `cmake` can also configure the project.

@@ -22,7 +22,7 @@ ENV PATH=/opt/rh/gcc-toolset-14/root/usr/bin:/opt/cppcheck/bin:/opt/venv/bin:/ho
 ENV RH_SW_VULKAN=1
 
 # Base development tools
-# PowerTools supplies Ninja; EPEL supplies the ABI tools.
+# EPEL supplies the ABI tools.
 ARG CLANG_VERSION=20.1.8-2.module_el8.10.0+4062+b20d4441
 RUN dnf install -y \
       dnf-plugins-core \
@@ -38,7 +38,6 @@ RUN dnf install -y \
       binutils \
       bison \
       ca-certificates \
-      cmake \
       "clang-${CLANG_VERSION}" \
       "clang-tools-extra-${CLANG_VERSION}" \
       curl \
@@ -63,7 +62,6 @@ RUN dnf install -y \
       mesa-libGL-devel \
       mesa-libGLU-devel \
       mesa-vulkan-drivers \
-      ninja-build \
       patch \
       pkgconf-pkg-config \
       procps-ng \
@@ -83,6 +81,18 @@ RUN dnf install -y \
       xz && \
     dnf clean all && \
     rm -rf /var/cache/dnf
+
+# uv
+ARG UV_VERSION=0.13.4
+RUN curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/uv-installer.sh \
+      "https://releases.astral.sh/github/uv/releases/download/${UV_VERSION}/uv-installer.sh" && \
+    UV_UNMANAGED_INSTALL=/usr/local/bin sh /tmp/uv-installer.sh && \
+    rm /tmp/uv-installer.sh
+
+# CMake and Ninja come from PyPI and are needed for the source builds below.
+RUN --mount=type=bind,source=docker/requirements.txt,target=/tmp/sdk-python-requirements.txt \
+    uv venv --python /usr/bin/python3.12 /opt/venv && \
+    uv pip install --python /opt/venv/bin/python -r /tmp/sdk-python-requirements.txt
 
 # Build Universal Ctags because AlmaLinux 8 ships only Exuberant Ctags. Pin a
 # release with the legacy OldC++ parser required by ABI Dumper 1.2.
@@ -244,13 +254,6 @@ RUN case "${TARGETARCH}" in \
     rm -rf "${archive}" \
       "sccache-v${SCCACHE_VERSION}-${architecture}-unknown-linux-musl"
 
-# uv
-ARG UV_VERSION=0.13.4
-RUN curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/uv-installer.sh \
-      "https://releases.astral.sh/github/uv/releases/download/${UV_VERSION}/uv-installer.sh" && \
-    UV_INSTALL_DIR="/home/${user}/.local/bin" sh /tmp/uv-installer.sh && \
-    rm /tmp/uv-installer.sh
-
 # Android development tools - amd64 only.
 ARG GRADLE_VERSION=9.4.1
 ARG ANDROID_COMMAND_LINE_TOOLS_VERSION=11076708
@@ -281,13 +284,6 @@ RUN if [ "${TARGETARCH}" = amd64 ]; then \
       rm -f "/tmp/${gradle_archive}" "/tmp/${gradle_archive}.sha256" \
         "/tmp/${android_archive}"; \
     fi
-
-# Python development environment
-RUN uv venv --python /usr/bin/python3.12 /opt/venv
-COPY docker/requirements.txt /tmp/sdk-python-requirements.txt
-RUN uv pip install --python /opt/venv/bin/python \
-      -r /tmp/sdk-python-requirements.txt && \
-    rm /tmp/sdk-python-requirements.txt
 
 # File ownership
 RUN if [ -d "${ANDROID_HOME}" ]; then \
