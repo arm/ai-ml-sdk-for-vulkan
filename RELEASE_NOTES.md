@@ -10,6 +10,8 @@
   and Ninja 1.11 or later. Standalone documentation builds also require
   CMake 3.31 or later.
 - The AlmaLinux 8 Docker image uses the CMake 3.31.x and Ninja 1.11.x series.
+- Applied Scenario Runner's SPIR-V™ Tools patches before SDK components configure
+  the shared dependency targets.
 - Replaced root and component Python requirements files with `uv.lock` files,
   and updated Docker and CI setup to install the locked dependencies.
 - Raised the minimum supported Python version from 3.10 to 3.11.

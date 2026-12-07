@@ -77,6 +77,15 @@ set(ML_SDK_EMULATION_LAYER_PATH      "${ML_SDK_FOR_VULKAN_PATH}/sw/emulation-lay
 set(ML_SDK_SCENARIO_RUNNER_PATH      "${ML_SDK_FOR_VULKAN_PATH}/sw/scenario-runner" CACHE PATH "Path to the ML SDK Scenario Runner")
 set(ML_SDK_VGF_LIB_PATH              "${ML_SDK_FOR_VULKAN_PATH}/sw/vgf-lib" CACHE PATH "Path to the ML SDK VGF Library")
 set(ML_SDK_WORKLOAD_LIB_PATH         "${ML_SDK_FOR_VULKAN_PATH}/sw/workload-lib" CACHE PATH "Path to the ML Workload Library for Vulkan")
+# Prepare shared patched dependencies before components configure their targets.
+if(EXISTS "${ML_SDK_SCENARIO_RUNNER_PATH}/CMakeLists.txt"
+        AND EXISTS "${SPIRV_TOOLS_PATH}/CMakeLists.txt")
+    list(PREPEND CMAKE_MODULE_PATH "${ML_SDK_SCENARIO_RUNNER_PATH}/cmake")
+    include(spirv-headers)
+    include(spirv-tools)
+    list(POP_FRONT CMAKE_MODULE_PATH)
+endif()
+
 optional_add_subdirectory("${ML_SDK_VGF_LIB_PATH}" vgf-lib)
 optional_add_subdirectory("${ML_SDK_MODEL_CONVERTER_PATH}" model-converter)
 optional_add_subdirectory("${ML_SDK_EMULATION_LAYER_PATH}" emulation-layer)
