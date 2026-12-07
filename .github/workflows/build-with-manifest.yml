@@ -25,15 +25,21 @@ env:
 
 jobs:
   build-linux:
-    runs-on: ${{ matrix.platform }}
+    runs-on:
+      group: ${{ matrix.platform.group }}
+      labels: ${{ matrix.platform.labels }}
     env:
       SCCACHE_DIR: /root/.cache/sccache
     strategy:
       matrix:
         include:
-          - platform: ubuntu-24.04
+          - platform:
+              group: ai-ml-sdk-for-vulkan
+              labels: ai-ml-sdk-for-vulkan-large-linux
             arch_tag: amd64
-          - platform: ubuntu-24.04-arm
+          - platform:
+              group: ai-ml-sdk-for-vulkan
+              labels: ai-ml-sdk-for-vulkan-large-linux-arm64
             arch_tag: arm64
       fail-fast: false
 
