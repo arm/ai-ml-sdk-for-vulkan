@@ -84,7 +84,13 @@ calls and Emulation Layer integration are covered under
 
 Model Converter and Scenario Runner depend on VGF Library. Workload Library
 uses it when VGF support is enabled and can also be built for standalone
-workloads without that support. Emulation Layer is selected through Vulkan®
+workloads without that support. Scenario Runner also uses Workload Library
+to prepare direct compute and standalone graph dispatches, including the
+experimental standalone graph-binary path. Workload Library records the
+prepared dispatches into Scenario Runner's command buffers. Scenario Runner
+records surrounding commands, submits the buffers, and prepares VGF dispatches
+and optical-flow pipelines through its own execution paths.
+Emulation Layer is selected through Vulkan®
 layer discovery and activation; runtime consumers reach it through Vulkan® calls.
 
 Model conversion and the deployment asset
@@ -92,8 +98,8 @@ Model conversion and the deployment asset
 
 .. uml:: /puml/sdk-conversion.puml
    :align: center
-   :alt: Framework export produces TOSA. Model Converter transforms and partitions it, invokes LLVM/MLIR lowering, and packages a VGF asset through VGF Library.
-   :caption: Principal model-to-VGF flow, including the division between Model Converter and LLVM/MLIR.
+   :alt: Model Converter transforms and partitions TOSA, uses established upstream LLVM/MLIR lowering and new experimental downstream lowering, and packages the result through VGF Library.
+   :caption: Model-to-VGF flow with upstream LLVM/MLIR lowering and Model Converter's new experimental downstream changes.
 
 The normal model deployment flow begins with framework export to TOSA. Model
 Converter accepts TOSA FlatBuffer or MLIR input, including MLIR bytecode. The
@@ -106,14 +112,18 @@ Its VGF dialect represents execution sequences and segments, including the
 boundaries between graph segments and custom compute-shader segments. Options
 and input content determine which transformations apply.
 
-An important part of this pipeline is implemented in LLVM/MLIR. The lowering
-passes contributed upstream form a substantial part of model conversion. In
-particular, ``TosaToSPIRVTosa`` lowers TOSA operations to the SPIR-V™ graph/TOSA
-representation, working with the SPIR-V™
-dialect's graph and tensor support. LLVM/MLIR also supplies transformations for
-constant handling, types, and SPIR-V™ ABI and capability information. Model
-Converter assembles these passes with its own partitioning, VGF dialect,
+The established lowering is implemented upstream in LLVM/MLIR. In particular,
+``TosaToSPIRVTosa`` lowers TOSA operations to the SPIR-V™ graph/TOSA
+representation, working with the SPIR-V™ dialect's graph and tensor support.
+LLVM/MLIR also supplies constant, type, ABI, and capability transformations.
+Model Converter assembles these passes with its partitioning, VGF dialect,
 resource handling, and packaging logic.
+
+Model Converter carries new experimental lowering in ``patches/llvm.patch``,
+including changes for block-scaled tensors and the experimental ``TOSA.1x.1``
+import. Those downstream changes are planned for upstreaming once all required
+Vulkan® and SPIR-V™ extensions are public. The converter's
+``--target-tosa-version`` option caps TOSA import selection for VGF output.
 
 The resulting VGF asset contains:
 
@@ -124,10 +134,14 @@ The resulting VGF asset contains:
 * A **constants section** containing payloads needed by the workload.
 
 VGF combines FlatBuffers metadata with a fixed header and a constants section.
-It can carry SPIR-V™ code and GLSL/HLSL source modules. Current runtime consumers
-support source modules for compute workloads and require the corresponding
-compilation support to be enabled. The format also supports shader placeholders
-whose implementations are supplied by the runtime consumer.
+It can carry SPIR-V™ code and GLSL/HLSL source modules. For VGF compute modules,
+Scenario Runner includes GLSL compilation and optionally enables HLSL. Workload
+Library has separately optional GLSL and HLSL compilers. The format supports
+shader placeholders and an experimental external graph-binary marker. The
+runtime consumer supplies the corresponding shader or binary. Experimental
+block-scaled resources carry separate scale metadata. Execution depends on the
+selected runtime path, its build, and the target device's capabilities. The
+component architecture pages describe those requirements.
 
 VGF can be distributed as a file or embedded in application packaging. Its
 decoder exposes views over supplied content, so the consumer must respect the
@@ -251,7 +265,8 @@ synchronization.
 A workload can also start from existing SPIR-V™ modules or a programmatic
 description. Standalone compute and data-graph workloads can be constructed
 through Workload Library or Scenario Runner without model export or VGF
-generation. VGF Library's encoder is available when a tool needs to package
+generation. Workload Library also exposes a standalone optical-flow factory.
+VGF Library's encoder is available when a tool needs to package
 modules, resources, and sequences directly.
 
 The :ref:`faq-sample-models-vgfs-workloads` guidance links to model tutorials,
@@ -272,8 +287,10 @@ Technology and dependency roles
        SPIR-V™, and VGF dialects during conversion.
    * - SPIR-V™ graphs and tensors
      - ``SPV_ARM_graph`` and ``SPV_ARM_tensors`` represent graphs and tensors.
-       ``TOSA.001000.1`` and ``Arm.MotionEngine.100`` identify extended
-       instruction sets used by supported graph workloads.
+       ``TOSA.001000.1``, experimental ``TOSA.1x.1``, and
+       ``Arm.MotionEngine.100`` identify extended instruction sets used by
+       graph workloads. Emulation of ``TOSA.1x.1`` requires the experimental
+       ``VMEL_ENABLE_TOSA_1X`` build option.
    * - Vulkan® tensors
      - ``VK_ARM_tensors`` exposes tensor resources, views, memory bindings, and
        descriptors so workloads can exchange tensor data through Vulkan®.
