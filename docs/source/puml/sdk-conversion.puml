@@ -19,11 +19,12 @@ partition "Model Converter" {
   end note
   :Lower TOSA to SPIR-V™ graph/TOSA IR;
   note right
-    Lowering in LLVM/MLIR:
-    TosaToSPIRVTosa lowering
-    Uses SPIR-V™ graph and tensor dialect support.
+    Established upstream LLVM/MLIR lowering uses
+    TosaToSPIRVTosa and the SPIR-V™ dialect.
+    Model Converter carries new experimental changes
+    in its downstream LLVM patch.
   end note
-  :Finalize SPIR-V™ ABI and capabilities;\nplan resources and serialize code / metadata;
+  :Finalize SPIR-V™ ABI and capabilities;\nselect TOSA import within any target ceiling;\nplan resources and serialize code / metadata;
 }
 partition "VGF Library" {
   :Encode modules, sequence, resources,\nand constants into a VGF asset;
