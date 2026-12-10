@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p "$SDK_DIR"
           cd "$SDK_DIR"
-          repo init -u "$MANIFEST_URL" --depth=1
+          repo init -u "$MANIFEST_URL" --depth=1 --groups=sw,path:.
           repo sync --no-clone-bundle -j "$(nproc)"
 
       - name: Record resolved revisions
@@ -98,7 +98,7 @@ jobs:
         run: |
           mkdir -p "$SDK_DIR"
           cd "$SDK_DIR"
-          repo init -u "$MANIFEST_URL" --depth=1
+          repo init -u "$MANIFEST_URL" --depth=1 --groups=sw,path:.
           repo sync --no-clone-bundle -j "$(sysctl -n hw.ncpu)"
 
       - name: Record resolved revisions
@@ -158,7 +158,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           New-Item -ItemType Directory -Path $env:SDK_DIR -Force | Out-Null
           Set-Location $env:SDK_DIR
-          python "$env:GITHUB_WORKSPACE/git-repo/repo" init --no-repo-verify -u $env:MANIFEST_URL --depth=1
+          python "$env:GITHUB_WORKSPACE/git-repo/repo" init --no-repo-verify -u $env:MANIFEST_URL --depth=1 --groups=sw,path:.
           python "$env:GITHUB_WORKSPACE/git-repo/repo" sync --no-repo-verify --no-clone-bundle -j $env:NUMBER_OF_PROCESSORS
 
       - name: Record resolved revisions
