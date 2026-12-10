@@ -63,3 +63,18 @@ or run specific pre-commit hook as follow
 ```bash
 pre-commit run <hook_id>
 ```
+
+## Diagram authoring
+
+Documentation uses committed SVG assets. For Mermaid diagrams, keep the `.mmd`
+source beside the matching `.svg` file in `docs/source/assets/diagrams/`.
+Edit the Mermaid source and regenerate its SVG manually with external rendering
+tools, then commit both files together. Review the result at the documentation's
+reading width and preserve useful captions, alternative text and prose in the
+RST page. SVG diagrams can also be edited directly.
+
+Set each SVG figure to its intrinsic width, unless an existing intentional width
+is needed, so clicking the figure opens the full-size asset.
+
+Documentation builds and CI consume the SVGs without generating or checking
+rendered diagrams; they need no Mermaid, Node/npm or browser installation.

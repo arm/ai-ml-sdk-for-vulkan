@@ -166,7 +166,7 @@ example:
 
 .. code-block:: shell
 
-   python -m pip install --only-binary=:all: ai-ml-sdk-scenario-runner==0.11.0
+   python -m pip install --only-binary=:all: ai-ml-sdk-scenario-runner==0.12.0
 
 An incompatible interpreter will then produce an installation error instead
 of selecting an older release.
@@ -208,23 +208,23 @@ See the `pip installation options
      - Install command
      - Package description
    * - Emulation Layer
-     - ``python -m pip install --only-binary=:all: ai-ml-emulation-layer-for-vulkan``
+     - ``python -m pip install --only-binary=:all: ai-ml-emulation-layer-for-vulkan==0.12.0``
      - `Emulation Layer on PyPI
        <https://pypi.org/project/ai-ml-emulation-layer-for-vulkan/>`_
    * - Model Converter
-     - ``python -m pip install --only-binary=:all: ai-ml-sdk-model-converter``
+     - ``python -m pip install --only-binary=:all: ai-ml-sdk-model-converter==0.12.0``
      - `Model Converter on PyPI
        <https://pypi.org/project/ai-ml-sdk-model-converter/>`_
    * - Scenario Runner
-     - ``python -m pip install --only-binary=:all: ai-ml-sdk-scenario-runner``
+     - ``python -m pip install --only-binary=:all: ai-ml-sdk-scenario-runner==0.12.0``
      - `Scenario Runner on PyPI
        <https://pypi.org/project/ai-ml-sdk-scenario-runner/>`_
    * - VGF Library
-     - ``python -m pip install --only-binary=:all: ai-ml-sdk-vgf-library``
+     - ``python -m pip install --only-binary=:all: ai-ml-sdk-vgf-library==0.12.0``
      - `VGF Library on PyPI
        <https://pypi.org/project/ai-ml-sdk-vgf-library/>`_
    * - Workload Library
-     - ``python -m pip install --only-binary=:all: ai-ml-workload-library-for-vulkan``
+     - ``python -m pip install --only-binary=:all: ai-ml-workload-library-for-vulkan==0.12.0``
      - `Workload Library on PyPI
        <https://pypi.org/project/ai-ml-workload-library-for-vulkan/>`_
 

@@ -1,0 +1,12 @@
+flowchart TB
+  start([Start]):::external --> select["Select VGF asset and compatible<br/>Vulkan® execution environment"]:::app
+  select --> choice{"Integration level?"}:::condition
+  choice -->|Workload Library| load["Load VGF and inspect<br/>resource requirements"]:::sdk
+  load --> context["Create or wrap Vulkan® context;<br/>configure session and bind resources"]:::sdk
+  context --> prepare["Prepare execution;<br/>record commands or run workload"]:::sdk
+  choice -->|Direct decoder| decode["Decode VGF with VGF Library"]:::sdk
+  decode --> create["Create Vulkan® resources,<br/>pipelines and sessions as needed"]:::app
+  create --> record["Record and submit<br/>workload commands"]:::app
+  prepare --> connect["Connect resource lifetimes and synchronization<br/>to the application; package the asset"]:::app
+  record --> connect
+  connect --> stop([End]):::external

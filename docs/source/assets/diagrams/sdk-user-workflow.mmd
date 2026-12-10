@@ -1,0 +1,8 @@
+flowchart TB
+ export["Export model to TOSA<br/>using framework tools"]:::external --> convert["Convert TOSA to VGF<br/>with Model Converter"]:::sdk
+ convert --> inspect["Inspect modules and resources<br/>with VGF Dump or library APIs"]:::sdk
+ inspect --> environment["Select compatible SDK versions<br/>and Vulkan® execution environment<br/>Use native support or enable<br/>the required SDK emulation layers"]:::app
+ environment --> scenario["Generate a scenario template with VGF Dump<br/>or construct a scenario through the API"]:::sdk
+ scenario --> inputs["Supply input data<br/>and execution configuration"]:::app
+ inputs --> run["Run with Scenario Runner"]:::sdk
+ run --> compare["Inspect outputs and diagnostics;<br/>compare with expected results"]:::app

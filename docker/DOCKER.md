@@ -10,7 +10,9 @@ docker build --tag ml-sdk-image --file docker/Dockerfile \
 The image uses `uv` 0.13.4 to install the pinned dependencies in
 `docker/requirements.txt`. This supplies CMake 3.31.x and Ninja 1.11.x from
 PyPI before building the other tools from source.
-The image also includes Graphviz, Java, and PlantUML for building documentation.
+Documentation builds consume committed SVGs and need no diagram renderer.
+Mermaid sources are committed beside their SVGs; regeneration is a manual step
+using external rendering tools.
 
 The component manifests declare the minimum versions. The Docker requirements
 generator restricts the image to those release series and records exact versions.
