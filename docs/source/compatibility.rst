@@ -66,6 +66,14 @@ Release compatibility
      - 0.11.0
      - 0.11.0
      - 0.11.0
+   * - 2026.12.0
+     - `v2026.12.0
+       <https://github.com/arm/ai-ml-sdk-manifest/blob/v2026.12.0/default.xml>`_
+     - 0.12.0
+     - 0.12.0
+     - 0.12.0
+     - 0.12.0
+     - 0.12.0
 
 VGF compatibility
 -----------------
