@@ -116,7 +116,6 @@ The following dependencies are also needed:
   Optional, for HLSL source module support.
 - [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers).
 - [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools).
-- [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross).
 - [Vulkan-Headers](https://github.com/KhronosGroup/Vulkan-Headers).
 
 For building the ML SDK for Vulkan® components, run the following commands:

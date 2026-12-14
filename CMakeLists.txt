@@ -44,7 +44,6 @@ set(DXC_PATH                         "${ML_SDK_FOR_VULKAN_PATH}/dependencies/Dir
 # Khronos dependencies
 set(GLSLANG_PATH                     "${ML_SDK_FOR_VULKAN_PATH}/dependencies/glslang" CACHE PATH "Path to GLSLang")
 set(SPIRV_HEADERS_PATH               "${ML_SDK_FOR_VULKAN_PATH}/dependencies/SPIRV-Headers" CACHE PATH "Path to SPIRV Headers")
-set(SPIRV_CROSS_PATH                 "${ML_SDK_FOR_VULKAN_PATH}/dependencies/SPIRV-Cross" CACHE PATH "Path to SPIRV Cross")
 set(SPIRV_TOOLS_PATH                 "${ML_SDK_FOR_VULKAN_PATH}/dependencies/SPIRV-Tools" CACHE PATH "Path to SPIRV Tools")
 set(VULKAN_HEADERS_PATH              "${ML_SDK_FOR_VULKAN_PATH}/dependencies/Vulkan-Headers" CACHE PATH "Path to Vulkan Headers")
 
