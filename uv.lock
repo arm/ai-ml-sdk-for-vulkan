@@ -9,7 +9,7 @@ resolution-markers = [
 
 [[package]]
 name = "ai-ml-sdk-for-vulkan"
-version = "0.0.0"
+version = "2026.12.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]

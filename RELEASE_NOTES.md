@@ -2,7 +2,22 @@
 
 ---
 
-## Unreleased
+## Version 2026.12.0 – *Experimental MXFP, Data-Graph Binaries & Runtime Controls*
+
+### Highlights
+
+- Added experimental MXFP block-scaled tensor support across conversion, VGF
+  metadata, runtime resources and emulation, including paired value/E8M0 scale
+  handling. Supported formats and operations vary by component; draft APIs
+  and matching dependency snapshots are required.
+- Updated VGF output to 0.6.0 and added experimental external data-graph binary
+  support in VGF tooling, Workload Library and Scenario Runner.
+- Expanded Workload Library runtime controls with per-executable code,
+  specialization and push constants, shared compiled pipelines and diagnostics.
+- Added Scenario Runner continuous and timed execution and automatic optimal
+  tiling selection, with explicit migration guidance for existing tensor APIs.
+- Replaced the Emulation Layer tensor shader GLSL round trip with direct
+  SPIR-V™ lowering; see component notes for shader compatibility limitations.
 
 ### Build, Packaging & Dependencies
 
