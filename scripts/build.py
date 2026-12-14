@@ -42,7 +42,6 @@ class Builder:
         self.dxc_path = args.dxc_path
         self.spirv_headers_path = args.spirv_headers_path
         self.spirv_tools_path = args.spirv_tools_path
-        self.spirv_cross_path = args.spirv_cross_path
         self.vgf_lib = args.vgf_lib
         self.emulation_layer = args.emulation_layer
         self.workload_lib = args.workload_lib
@@ -137,7 +136,6 @@ class Builder:
             f"-DDXC_PATH={self.dxc_path}",
             f"-DSPIRV_HEADERS_PATH={self.spirv_headers_path}",
             f"-DSPIRV_TOOLS_PATH={self.spirv_tools_path}",
-            f"-DSPIRV_CROSS_PATH={self.spirv_cross_path}",
             f"-DVULKAN_HEADERS_PATH={self.vulkan_headers_path}",
             f"-DLLVM_PATH={self.llvm}",
             f"-DTOSA_TOOLS_PATH={self.tosa_tools}",
@@ -287,11 +285,6 @@ def parse_arguments():
         "--spirv-tools-path",
         help="Path to SPIR-V Tools repo",
         default=f"{DEPENDENCIES_DIR / 'SPIRV-Tools'}",
-    )
-    parser.add_argument(
-        "--spirv-cross-path",
-        help="Path to SPIR-V Cross repo",
-        default=f"{DEPENDENCIES_DIR / 'SPIRV-Cross'}",
     )
     parser.add_argument(
         "--vgf-lib",

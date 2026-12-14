@@ -213,10 +213,10 @@ features using graph and tensor layers:
   with session memory planning for intermediate data. TOSA and Motion Engine
   instruction sets and optical-flow workloads use this graph infrastructure.
 * ``VK_LAYER_ML_Tensor_Emulation`` implements tensor objects, views, descriptor
-  handling, and related operations. By default, tensor-using compute shaders are
-  translated through SPIRV-Cross to GLSL and compiled back to SPIR-V™ using
-  glslang. An experimental direct SPIR-V™ lowering path is also available; see
-  :doc:`emulation-layer/docs/in/architecture` for its selection and scope.
+  handling, and related operations. A SPIRV-Tools pass lowers tensor-using compute
+  shaders directly in SPIR-V™, for both graph-generated and application-supplied
+  shaders. See :doc:`emulation-layer/docs/in/architecture` for supported constructs
+  and limitations.
 
 In the current SDK, **graph emulation requires the tensor emulation layer**.
 Enable the graph layer before the tensor layer in the Vulkan® layer chain.
@@ -304,8 +304,8 @@ Technology and dependency roles
        execution to the rest of the application.
 
 LLVM/MLIR and TOSA Tools support model conversion; FlatBuffers supports asset
-metadata and TOSA serialization. SPIRV-Tools supports SPIR-V™ processing, while
-SPIRV-Cross and glslang support shader translation and compilation. Optional DXC
+metadata and TOSA serialization. SPIRV-Tools supports SPIR-V™ processing and
+tensor shader lowering, while glslang supports GLSL compilation. Optional DXC
 support enables HLSL compilation in supported runtime consumers. The Vulkan®
 headers supply API declarations; a Vulkan® loader and implementation are separate
 runtime requirements. JSON, argparse, and pybind11 support configuration,
