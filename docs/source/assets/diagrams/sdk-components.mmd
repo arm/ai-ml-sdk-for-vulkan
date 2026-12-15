@@ -1,0 +1,5 @@
+flowchart TB
+ converter["Model Converter"]:::sdk -->|writes| asset["VGF asset"]:::data
+ asset -->|reads| workload["Workload Library"]:::sdk
+ asset -->|reads| runner["Scenario Runner"]:::sdk
+ asset -->|reads| application["Direct VGF application"]:::app

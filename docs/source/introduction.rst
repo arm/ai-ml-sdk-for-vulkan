@@ -1,7 +1,8 @@
 Introduction
 ============
 
-The |SDK_project| is a collection of libraries and tools consisting of various components:
+The |SDK_project| connects offline model preparation to Vulkan® workload execution
+through five components:
 
 • :ref:`ML Emulation Layer for Vulkan®`
 • :ref:`ML SDK Model Converter`
@@ -12,13 +13,18 @@ The |SDK_project| is a collection of libraries and tools consisting of various c
 The following figure shows how you can use each of the ML SDK for Vulkan® components in a larger system:
 
 .. figure:: assets/ml_sdk_for_vulkan_components.svg
+   :name: sdk-overview
    :align: center
    :width: 100%
-   :alt: Offline framework and asset-pipeline stages feed Model Converter, which contains a VGF encoder and feeds the VGF Dump Tool. On-device paths show an application with Workload Library, an application with a VGF decoder, and Scenario Runner with a VGF decoder and emulation. A key identifies framework, application, SDK and Vulkan API boxes.
+   :alt: Offline framework and asset-pipeline stages feed Model Converter, which contains a VGF encoder and feeds the VGF Dump Tool. On-device paths show an application with Workload Library, an application with a VGF decoder, and Scenario Runner with a VGF decoder and emulation. A key identifies framework, application, SDK and Vulkan® API boxes.
 
    Offline model preparation and on-device integration. Nested boxes show library
    use. Emulation is shown on the exploratory path; an application may also enable
    it through the Vulkan® layer mechanism. Click the diagram to inspect it at full size.
+
+Workload Library VGF support is optional; applications can also enable supported
+emulation through the Vulkan® layer mechanism. The VGF decoder itself makes no
+Vulkan® calls.
 
 Each component has a distinct role:
 
@@ -92,9 +98,13 @@ scenario template, as shown in the :doc:`VGF execution tutorial <vgf_run_tutoria
 Workload Library samples then demonstrate C++ integration with VGF or standalone
 workloads and application-owned Vulkan® contexts.
 
-Scenario Runner uses Workload Library for direct compute dispatches. Its current
-VGF dispatch constructor follows a separate legacy execution path. Scenario
-Runner retains resource ownership, outer command recording and submission.
+Scenario Runner uses Workload Library for direct compute and eligible VGF
+dispatches. Inferred source overrides, shared tensor/image resource groups and
+backing shared with deferred alias resources retain direct VGF segment execution.
+Workload Library owns internal resources
+for imported VGF workloads; Scenario Runner retains external resource ownership,
+outer command recording and submission. The :ref:`SDK architecture <sdk-architecture>`
+describes the execution boundary in more detail.
 
 .. tip::
     The ML Emulation Layer for Vulkan® supports functional exploration when

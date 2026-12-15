@@ -95,7 +95,6 @@ The build system must have:
 - Python 3.11 through 3.14 and `uv` 0.13.4 (the CI version). Python development
   dependencies are locked in `uv.lock` and declared in `pyproject.toml`.
 - Doxygen 1.9.1 or later. (When building documentation)
-- PlantUML, a compatible Java runtime, and Graphviz. (When building documentation)
 
 Building and running on Darwin also requires the
 [LunarG Vulkan® SDK](https://vulkan.lunarg.com/sdk/home#mac). The ML SDK's current
@@ -180,7 +179,7 @@ cmake --build build-docs
 ```
 
 This requires CMake 3.31 or later, Ninja (or another selected CMake generator),
-Doxygen 1.9.1 or later, and PlantUML with its Java and Graphviz prerequisites.
+and Doxygen 1.9.1 or later. Documentation builds use the committed SVG diagrams.
 The locked SDK Python environment supplies Sphinx and its extensions. With
 these tools already on `PATH`, plain `cmake` can also configure the project.
 The default build generates `build-docs/docs/out/index.html`; `sdk_doc` is

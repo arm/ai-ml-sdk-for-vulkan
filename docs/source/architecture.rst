@@ -44,15 +44,26 @@ Asset flow and VGF Library dependencies are shown separately below. Vulkan®
 calls and Emulation Layer integration are covered under
 :ref:`Vulkan® implementation and emulation`.
 
-.. uml:: /puml/sdk-components.puml
+The VGF asset is shared by three runtime integration choices.
+
+.. figure:: assets/diagrams/sdk-components.svg
+   :name: sdk-components
    :align: center
    :alt: Model Converter writes a VGF asset, which can be consumed by Scenario Runner, Workload Library, or an application using VGF directly.
-   :caption: VGF asset flow from conversion to the three runtime integration choices.
+   :width: 617.484375px
 
-.. uml:: /puml/sdk-vgf-dependencies.puml
+   One converted VGF asset can feed three runtime integration paths.
+
+.. figure:: assets/diagrams/sdk-vgf-dependencies.svg
+   :name: sdk-vgf-dependencies
    :align: center
    :alt: Model Converter uses VGF Library encoding. Scenario Runner and direct VGF applications use decoding. Workload Library uses decoding when VGF support is enabled.
-   :caption: Dependencies on VGF Library. Workload Library's decoder dependency is optional and enabled with its VGF support.
+   :width: 696px
+
+   VGF API users: encoding during conversion and decoding during consumption.
+
+Workload Library uses VGF decoding only when its VGF support is enabled; it can
+also prepare standalone workloads without that dependency.
 
 .. list-table:: Component responsibilities
    :header-rows: 1
@@ -85,21 +96,27 @@ calls and Emulation Layer integration are covered under
 Model Converter and Scenario Runner depend on VGF Library. Workload Library
 uses it when VGF support is enabled and can also be built for standalone
 workloads without that support. Scenario Runner also uses Workload Library
-to prepare direct compute and standalone graph dispatches, including the
-experimental standalone graph-binary path. Workload Library records the
-prepared dispatches into Scenario Runner's command buffers. Scenario Runner
-records surrounding commands, submits the buffers, and prepares VGF dispatches
-and optical-flow pipelines through its own execution paths.
+to prepare direct compute, standalone graph, optical-flow and eligible VGF dispatches,
+including the experimental standalone graph-binary path. Workload Library records
+prepared executions into Scenario Runner's command buffers and owns internal
+resources for imported VGF workloads. Scenario Runner retains external resources,
+records surrounding commands and submits the buffers. VGF dispatches with inferred
+source overrides, shared tensor/image resource groups or backing shared with
+deferred alias resources retain direct segment execution. Executor selection precedes
+resource setup; failures do not switch execution paths.
 Emulation Layer is selected through Vulkan®
 layer discovery and activation; runtime consumers reach it through Vulkan® calls.
 
 Model conversion and the deployment asset
 -----------------------------------------
 
-.. uml:: /puml/sdk-conversion.puml
+.. figure:: assets/diagrams/sdk-conversion.svg
+   :name: sdk-conversion
    :align: center
    :alt: Model Converter transforms and partitions TOSA, uses established upstream LLVM/MLIR lowering and new experimental downstream lowering, and packages the result through VGF Library.
-   :caption: Model-to-VGF flow with upstream LLVM/MLIR lowering and Model Converter's new experimental downstream changes.
+   :width: 675px
+
+   Model-to-VGF flow with upstream LLVM/MLIR lowering and Model Converter's experimental downstream changes.
 
 The normal model deployment flow begins with framework export to TOSA. Model
 Converter accepts TOSA FlatBuffer or MLIR input, including MLIR bytecode. The
@@ -124,6 +141,9 @@ including changes for block-scaled tensors and the experimental ``TOSA.1x.1``
 import. Those downstream changes are planned for upstreaming once all required
 Vulkan® and SPIR-V™ extensions are public. The converter's
 ``--target-tosa-version`` option caps TOSA import selection for VGF output.
+
+See the :doc:`Model Converter architecture </model-converter/docs/in/architecture>`
+for the detailed conversion pipeline.
 
 The resulting VGF asset contains:
 
@@ -198,10 +218,16 @@ asset representation and makes no Vulkan® API calls.
 Vulkan® implementation and emulation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. uml:: /puml/sdk-runtime.puml
+This figure illustrates the native-feature path. Layers may still exist in the
+loader chain; native ML features do not require SDK emulation.
+
+.. figure:: assets/diagrams/sdk-runtime.svg
+   :name: sdk-runtime
    :align: center
    :alt: Applications and Scenario Runner call Vulkan® through the loader to an implementation that provides the required ML features.
-   :caption: Native execution when the target provides the required ML features.
+   :width: 696px
+
+   Runtime consumers reach native ML features through Vulkan®.
 
 The Vulkan® loader dispatches calls through enabled layers to the underlying
 implementation. A target can provide the required ML features itself. The
@@ -222,10 +248,16 @@ In the current SDK, **graph emulation requires the tensor emulation layer**.
 Enable the graph layer before the tensor layer in the Vulkan® layer chain.
 Tensor emulation can also be used on its own.
 
-.. uml:: /puml/sdk-runtime-emulation.puml
+The underlying Vulkan® implementation/driver is also called an installable
+client driver (ICD).
+
+.. figure:: assets/diagrams/sdk-runtime-emulation.svg
+   :name: sdk-runtime-emulation
    :align: center
    :alt: Graph emulation requires the tensor emulation layer. The Vulkan® loader can also dispatch calls directly to the tensor layer or ICD.
-   :caption: Graph emulation depends on tensor emulation. Loader calls can also target the tensor layer or ICD directly.
+   :width: 696px
+
+   Graph emulation uses tensor emulation; other calls can bypass layer handling.
 
 The diagram shows representative paths through the enabled layers.
 Graph-layer tensor calls use the tensor layer; compute and supporting calls
@@ -241,20 +273,30 @@ must be supported by the selected execution path.
 Developer workflows
 -------------------
 
-.. uml:: /puml/sdk-user-workflow.puml
+.. figure:: assets/diagrams/sdk-user-workflow.svg
+   :name: sdk-user-workflow
    :align: center
    :alt: Export a model, convert it to VGF, inspect the asset, select an execution environment, and explore execution with Scenario Runner.
-   :caption: Model preparation and execution exploration with Scenario Runner.
+   :width: 345.265625px
+
+   Prepare and explore a VGF workload with Scenario Runner.
+
+Choose native support or the required emulation layers for the target environment.
+VGF Dump generates a template; the scenario can also be constructed through the API.
+See the :doc:`VGF execution tutorial <vgf_run_tutorial>` for supplying inputs and comparing results.
 
 For an existing model, export TOSA, convert it to VGF, and inspect the resulting
 modules and resource requirements. Use Scenario Runner to explore execution
 and compare results with the expected outputs. Select compatible SDK/component
 versions and a Vulkan® execution environment before investigating differences.
 
-.. uml:: /puml/sdk-application-workflow.puml
+.. figure:: assets/diagrams/sdk-application-workflow.svg
+   :name: sdk-application-workflow
    :align: center
    :alt: Integrate a VGF asset through Workload Library or direct decoding, then connect resource lifetimes and synchronization to the application.
-   :caption: Application integration through Workload Library or the VGF decoder. The integration choice can be revisited as development progresses.
+   :width: 645.265625px
+
+   Two integration levels for the same VGF asset.
 
 For application integration, use Workload Library's samples to establish a
 resource and command-buffer integration strategy, or implement the direct VGF
