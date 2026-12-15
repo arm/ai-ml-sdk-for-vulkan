@@ -124,12 +124,12 @@ uv sync --locked --only-group sdk
 uv run --no-sync python scripts/build.py
 ```
 
-SPIR-V™ modules are supported by the base ML Workload Library for Vulkan®
-build. Pass `--enable-glsl-support` to enable GLSL source modules, or
-`--enable-hlsl-support` to enable HLSL source modules in the ML Workload
-Library for Vulkan® and in Scenario Runner where supported. Pass
-`--disable-workload-lib-vgf-support` to build the library for standalone
-workloads without VGF Library support.
+The ML Workload Library for Vulkan® supports SPIR-V™ modules directly and
+uses an application-supplied callback for source compilation. Scenario Runner
+supplies GLSL compilation and optional HLSL compilation; pass
+`--enable-hlsl-support` to enable HLSL in Scenario Runner where supported.
+Pass `--disable-workload-lib-vgf-support` to build the workload library for
+standalone workloads without VGF Library support.
 
 Pass `--build-pylib` to build the Scenario Runner and VGF Library Python
 bindings alongside the native components.
