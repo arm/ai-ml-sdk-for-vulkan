@@ -54,7 +54,6 @@ class Builder:
         self.skip_llvm_patch = args.skip_llvm_patch
         self.threads = args.threads
         self.target_platform = args.target_platform
-        self.enable_glsl_support = args.enable_glsl_support
         self.enable_hlsl_support = args.enable_hlsl_support
         self.disable_workload_lib_vgf_support = args.disable_workload_lib_vgf_support
         self.build_pylib = args.build_pylib
@@ -149,12 +148,6 @@ class Builder:
         ]
         if not self.setup_platform_build(cmake_setup_cmd):
             return 1
-
-        if self.enable_glsl_support:
-            cmake_setup_cmd.append("-DML_WORKLOAD_LIB_ENABLE_GLSL_SUPPORT=ON")
-
-        if self.enable_hlsl_support:
-            cmake_setup_cmd.append("-DML_WORKLOAD_LIB_ENABLE_HLSL_SUPPORT=ON")
 
         if self.disable_workload_lib_vgf_support:
             cmake_setup_cmd.append("-DML_WORKLOAD_LIB_ENABLE_VGF_SUPPORT=OFF")
@@ -365,14 +358,8 @@ def parse_arguments():
         default="",
     )
     parser.add_argument(
-        "--enable-glsl-support",
-        help=("Enable GLSL to SPIRV compilation"),
-        action="store_true",
-        default=False,
-    )
-    parser.add_argument(
         "--enable-hlsl-support",
-        help=("Enable HLSL to SPIRV compilation"),
+        help="Enable HLSL compilation in Scenario Runner",
         action="store_true",
         default=False,
     )

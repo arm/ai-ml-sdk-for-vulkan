@@ -2,6 +2,14 @@
 
 ---
 
+## Unreleased
+
+### Build, Packaging & Dependencies
+
+- Removed the root build script's `--enable-glsl-support` option and stopped
+  enabling built-in workload-library shader compilers. GLSL compilation remains
+  available in Scenario Runner; `--enable-hlsl-support` enables its HLSL compiler.
+
 ## Version 2026.12.0 – *Experimental MXFP, Data-Graph Binaries & Runtime Controls*
 
 ### Highlights
