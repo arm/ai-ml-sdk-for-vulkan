@@ -8,9 +8,9 @@ deployment assets and executing ML workloads through Vulkan®. It connects an
 offline asset pipeline to an application's Vulkan® execution environment.
 
 This document explains component boundaries and developer workflows. Component
-API references and implementation documents provide the deeper detail. Platform
-support and version compatibility are maintained in the :ref:`Platforms` table
-and the :doc:`compatibility guide </compatibility>`.
+API references and implementation documents provide more detail. For platform
+support and version compatibility, see the :ref:`Platforms` table and the
+:doc:`compatibility guide </compatibility>`.
 
 .. contents:: On this page
    :local:
@@ -22,7 +22,7 @@ System boundaries
 The SDK contains five components: Emulation Layer, Model Converter, Scenario Runner,
 VGF Library, and Workload Library.
 
-There are three principal boundaries:
+The workflow has three main stages:
 
 * **Model preparation:** a framework-specific exporter produces TOSA input.
   Framework training and export tools are outside the SDK.
@@ -40,7 +40,7 @@ target Vulkan® implementation and its advertised capabilities.
 Components and relationships
 ----------------------------
 
-Asset flow and VGF Library dependencies are shown separately below. Vulkan®
+The following figures show asset flow and VGF Library dependencies. Vulkan®
 calls and Emulation Layer integration are covered under
 :ref:`Vulkan® implementation and emulation`.
 
@@ -49,7 +49,7 @@ The VGF asset is shared by three runtime integration choices.
 .. figure:: assets/diagrams/sdk-components.svg
    :name: sdk-components
    :align: center
-   :alt: Model Converter writes a VGF asset, which can be consumed by Scenario Runner, Workload Library, or an application using VGF directly.
+   :alt: Model Converter writes a VGF asset. Scenario Runner, Workload Library, or an application using VGF directly reads it.
    :width: 617.484375px
 
    One converted VGF asset can feed three runtime integration paths.
@@ -93,19 +93,25 @@ also prepare standalone workloads without that dependency.
        data-graph workloads, with resource inspection and execution management.
      - C++ API; application-owned or library-owned Vulkan® context and resources.
 
-Model Converter and Scenario Runner depend on VGF Library. Workload Library
-uses it when VGF support is enabled and can also be built for standalone
-workloads without that support. Scenario Runner also uses Workload Library
-to prepare direct compute, standalone graph, optical-flow and eligible VGF dispatches,
-including the experimental standalone graph-binary path. Workload Library records
-prepared executions into Scenario Runner's command buffers and owns internal
-resources for imported VGF workloads. Scenario Runner retains external resources,
-records surrounding commands and submits the buffers. VGF dispatches with inferred
-source overrides, shared tensor/image resource groups or backing shared with
-deferred alias resources retain direct segment execution. Executor selection precedes
-resource setup; failures do not switch execution paths.
-Emulation Layer is selected through Vulkan®
-layer discovery and activation; runtime consumers reach it through Vulkan® calls.
+Model Converter and Scenario Runner depend on VGF Library.
+
+Scenario Runner and Workload Library divide execution responsibilities as follows:
+
+* Scenario Runner uses Workload Library to prepare direct compute, optical-flow,
+  eligible VGF, and standalone graph dispatches. Standalone graph dispatches
+  include the experimental graph-binary path.
+* Workload Library records prepared executions into Scenario Runner's command
+  buffers and owns internal resources for imported VGF workloads.
+* Scenario Runner retains external resources, records surrounding commands, and
+  submits the command buffers.
+
+VGF dispatches with inferred source overrides, shared tensor/image resource
+groups, or backing shared with deferred alias resources use direct segment
+execution. Executor selection precedes resource setup, and failures do not
+switch execution paths.
+
+Runtime consumers reach Emulation Layer through Vulkan® calls after Vulkan® layer
+discovery and activation.
 
 Model conversion and the deployment asset
 -----------------------------------------
@@ -125,22 +131,24 @@ uses the MLIR pass manager to transform that representation.
 
 The pipeline coordinates normalization, canonicalization, type narrowing,
 constant folding, model partitioning, resource planning, and serialization.
-Its VGF dialect represents execution sequences and segments, including the
-boundaries between graph segments and custom compute-shader segments. Options
-and input content determine which transformations apply.
+Model Converter's VGF dialect represents execution sequences and segments,
+including the boundaries between graph segments and custom compute-shader
+segments. Conversion options and input content determine which transformations
+apply.
 
-The established lowering is implemented upstream in LLVM/MLIR. In particular,
-``TosaToSPIRVTosa`` lowers TOSA operations to the SPIR-V™ graph/TOSA
-representation, working with the SPIR-V™ dialect's graph and tensor support.
-LLVM/MLIR also supplies constant, type, ABI, and capability transformations.
-Model Converter assembles these passes with its partitioning, VGF dialect,
-resource handling, and packaging logic.
+Upstream LLVM/MLIR implements the established lowering. The ``TosaToSPIRVTosa``
+pass uses the SPIR-V™ dialect's graph and tensor support to lower TOSA operations
+to the SPIR-V™ graph/TOSA representation. LLVM/MLIR also supplies constant, type,
+application binary interface (ABI), and capability transformations. Model
+Converter combines these passes with its partitioning, VGF dialect, resource
+handling, and packaging logic.
 
 Model Converter carries new experimental lowering in ``patches/llvm.patch``,
 including changes for block-scaled tensors and the experimental ``TOSA.1x.1``
 import. Those downstream changes are planned for upstreaming once all required
-Vulkan® and SPIR-V™ extensions are public. The converter's
-``--target-tosa-version`` option caps TOSA import selection for VGF output.
+Vulkan® and SPIR-V™ extensions are public. For VGF output,
+``--target-tosa-version`` sets the highest TOSA import version Model Converter
+can select.
 
 See the :doc:`Model Converter architecture </model-converter/docs/in/architecture>`
 for the detailed conversion pipeline.
@@ -154,19 +162,34 @@ The resulting VGF asset contains:
 * A **constants section** containing payloads needed by the workload.
 
 VGF combines FlatBuffers metadata with a fixed header and a constants section.
-It can carry SPIR-V™ code and GLSL/HLSL source modules. For VGF compute modules,
-Scenario Runner includes GLSL compilation and optionally enables HLSL. Workload
-Library has separately optional GLSL and HLSL compilers. The format supports
-shader placeholders and an experimental external graph-binary marker. The
-runtime consumer supplies the corresponding shader or binary. Experimental
-block-scaled resources carry separate scale metadata. Execution depends on the
-selected runtime path, its build, and the target device's capabilities. The
-component architecture pages describe those requirements.
+It can carry SPIR-V™ code, OpenGL Shading Language (GLSL) source modules, or
+High-Level Shading Language (HLSL) source modules.
 
-VGF can be distributed as a file or embedded in application packaging. Its
+.. list-table:: Shader compilation for VGF compute modules
+   :header-rows: 1
+
+   * - Runtime consumer
+     - GLSL compilation
+     - HLSL compilation
+   * - Scenario Runner
+     - Included
+     - Optional
+   * - Workload Library
+     - Optional
+     - Optional
+
+Workload Library has independent build options for GLSL and HLSL compilation.
+The VGF format supports shader placeholders and an experimental external
+graph-binary marker. The runtime consumer supplies the corresponding shader or
+binary. Experimental block-scaled resources carry separate scale metadata.
+Execution depends on the selected runtime path, its build configuration, and
+the target device's capabilities. The component architecture pages describe
+these requirements.
+
+You can distribute VGF as a file or embed it in application packaging. Its
 decoder exposes views over supplied content, so the consumer must respect the
-backing storage lifetime. The format carries execution descriptions; Vulkan®
-pipeline creation and resource allocation happen in the runtime consumer.
+backing storage lifetime. The format carries execution descriptions. The runtime
+consumer creates Vulkan® pipelines and allocates resources.
 See the :doc:`VGF format specification </vgf-lib/docs/in/file_format>` for the
 binary layout and compatibility rules.
 
@@ -186,11 +209,14 @@ session. It then binds resources and prepares execution. Shared compiled state
 can reuse pipelines across sessions.
 
 The library can allocate resources or use application-owned Vulkan® resources.
-Prepared execution can either record into an application command buffer or
-record, submit, and wait through the library's ``run()`` operation. With an
-application command buffer, the application controls submission and
-synchronization with surrounding work. Borrowed contexts, resources, and source
-data must remain valid for the lifetimes specified by the API.
+It provides two ways to execute prepared work:
+
+* Record commands into an application command buffer. The application controls
+  submission and synchronization with surrounding work.
+* Call ``run()`` to record commands, submit them, and wait for completion.
+
+Keep borrowed contexts, resources, and source data valid for the lifetimes
+specified by the API.
 
 Scenario Runner
 ^^^^^^^^^^^^^^^
@@ -244,9 +270,11 @@ features using graph and tensor layers:
   shaders. See :doc:`emulation-layer/docs/in/architecture` for supported constructs
   and limitations.
 
-In the current SDK, **graph emulation requires the tensor emulation layer**.
-Enable the graph layer before the tensor layer in the Vulkan® layer chain.
-Tensor emulation can also be used on its own.
+.. note::
+
+   Graph emulation requires the tensor emulation layer. Enable the graph layer
+   before the tensor layer in the Vulkan® layer chain. You can also use tensor
+   emulation on its own.
 
 The underlying Vulkan® implementation/driver is also called an installable
 client driver (ICD).
@@ -265,10 +293,10 @@ reach the underlying implementation. The underlying implementation must
 provide the features not supplied by the enabled layers.
 
 Both layers depend on an underlying Vulkan® implementation to execute work.
-Emulation is useful for development and functional exploration; its execution
-strategy and performance should be distinguished from a target's native ML
-implementation. Enabled extensions, operations, data types, and resource formats
-must be supported by the selected execution path.
+Emulation supports development and functional exploration. When comparing it
+with the target's native ML implementation, consider differences in execution
+strategy and performance. The selected execution path must support the enabled
+extensions, operations, data types, and resource formats.
 
 Developer workflows
 -------------------
@@ -281,14 +309,24 @@ Developer workflows
 
    Prepare and explore a VGF workload with Scenario Runner.
 
-Choose native support or the required emulation layers for the target environment.
-VGF Dump generates a template; the scenario can also be constructed through the API.
-See the :doc:`VGF execution tutorial <vgf_run_tutorial>` for supplying inputs and comparing results.
+Before you begin, select compatible SDK and component versions. For a released
+SDK, use the tagged manifest listed in the :doc:`compatibility matrix </compatibility>`.
 
-For an existing model, export TOSA, convert it to VGF, and inspect the resulting
-modules and resource requirements. Use Scenario Runner to explore execution
-and compare results with the expected outputs. Select compatible SDK/component
-versions and a Vulkan® execution environment before investigating differences.
+To prepare and explore an existing model:
+
+1. Export the model to TOSA.
+2. Convert the TOSA model to VGF.
+3. Inspect the resulting modules and resource requirements.
+4. Select a Vulkan® execution environment with native support or the required
+   emulation layers.
+5. Generate a scenario template with VGF Dump or construct the scenario through
+   the API.
+6. Supply the input data and execution configuration.
+7. Run the scenario with Scenario Runner.
+8. Compare the results with the expected outputs and investigate differences.
+
+See the :doc:`VGF execution tutorial </vgf_run_tutorial>` for supplying inputs and
+comparing results.
 
 .. figure:: assets/diagrams/sdk-application-workflow.svg
    :name: sdk-application-workflow
@@ -298,18 +336,22 @@ versions and a Vulkan® execution environment before investigating differences.
 
    Two integration levels for the same VGF asset.
 
-For application integration, use Workload Library's samples to establish a
-resource and command-buffer integration strategy, or implement the direct VGF
-path when the application needs to manage that translation itself. Package the
-asset and connect execution to the application's resource lifetimes and
-synchronization.
+Choose an application integration path:
 
-A workload can also start from existing SPIR-V™ modules or a programmatic
-description. Standalone compute and data-graph workloads can be constructed
-through Workload Library or Scenario Runner without model export or VGF
-generation. Workload Library also exposes a standalone optical-flow factory.
-VGF Library's encoder is available when a tool needs to package
-modules, resources, and sequences directly.
+* **Integrate through Workload Library.** Use its samples to see how your
+  application can manage resources and command buffers.
+* **Integrate VGF directly.** Use the VGF decoder and have your application
+  translate the metadata into Vulkan® objects and commands.
+
+Package the asset and integrate execution with your application's resource
+lifetimes and synchronization.
+
+You can also create workloads from existing SPIR-V™ modules or programmatic
+descriptions. Use Workload Library or Scenario Runner to construct standalone
+compute and data-graph workloads without model export or VGF generation.
+Workload Library also provides a factory for standalone optical-flow workloads.
+Tools can use the VGF Library encoder to package modules, resources, and
+sequences directly.
 
 The :ref:`faq-sample-models-vgfs-workloads` guidance links to model tutorials,
 scenario examples, and Workload Library integration samples.
@@ -353,7 +395,7 @@ headers supply API declarations; a Vulkan® loader and implementation are separa
 runtime requirements. JSON, argparse, and pybind11 support configuration,
 command-line tools, and Python bindings.
 
-Detailed feature support and extension links are maintained in the SDK
-introduction, :doc:`FAQ </faq>`, and component documentation. These descriptions
-should be read alongside the selected component versions and device capability
-queries.
+The SDK :doc:`introduction </introduction>`, :doc:`FAQ </faq>`, and component
+documentation describe feature support and link to extension specifications.
+Check this information against the component versions you selected and the
+capabilities reported by your device.
