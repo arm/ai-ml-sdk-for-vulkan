@@ -175,10 +175,13 @@ High-Level Shading Language (HLSL) source modules.
      - Included
      - Optional
    * - Workload Library
-     - Optional
-     - Optional
+     - Application-supplied callback
+     - Application-supplied callback
 
-Workload Library has independent build options for GLSL and HLSL compilation.
+Applications using the Workload Library register a compiler callback through
+``SessionOptions::sourceCompiler`` to compile GLSL or HLSL source into SPIR-V™.
+Modules that already contain SPIR-V™ do not require a callback.
+
 The VGF format supports shader placeholders and an experimental external
 graph-binary marker. The runtime consumer supplies the corresponding shader or
 binary. Experimental block-scaled resources carry separate scale metadata.
@@ -389,11 +392,11 @@ Technology and dependency roles
 
 LLVM/MLIR and TOSA Tools support model conversion; FlatBuffers supports asset
 metadata and TOSA serialization. SPIRV-Tools supports SPIR-V™ processing and
-tensor shader lowering, while glslang supports GLSL compilation. Optional DXC
-support enables HLSL compilation in supported runtime consumers. The Vulkan®
-headers supply API declarations; a Vulkan® loader and implementation are separate
-runtime requirements. JSON, argparse, and pybind11 support configuration,
-command-line tools, and Python bindings.
+tensor shader lowering. Scenario Runner uses glslang to compile GLSL and
+optionally DXC to compile HLSL. The Vulkan® headers supply API declarations.
+A Vulkan® loader and implementation are separate runtime requirements. JSON,
+argparse, and pybind11 support configuration, command-line tools, and Python
+bindings.
 
 The SDK :doc:`introduction </introduction>`, :doc:`FAQ </faq>`, and component
 documentation describe feature support and link to extension specifications.
