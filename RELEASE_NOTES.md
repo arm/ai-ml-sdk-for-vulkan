@@ -6,6 +6,8 @@
 
 ### Build, Packaging & Dependencies
 
+- Use lld when available for Clang links of shared libraries and Python
+  modules so they can consume link-time optimized objects.
 - Removed the root build script's `--enable-glsl-support` option and stopped
   enabling built-in workload-library shader compilers. GLSL compilation remains
   available in Scenario Runner; `--enable-hlsl-support` enables its HLSL compiler.
